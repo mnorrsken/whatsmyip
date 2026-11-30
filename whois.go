@@ -8,12 +8,18 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
-
-	"github.com/jellydator/ttlcache/v3"
 )
 
 const defaultWhoisBaseURL = "http://ip-api.com/json"
+
+const whoisCacheTTL = time.Hour
+
+type cacheEntry struct {
+	info    *WhoisInfo
+	expires time.Time
+}
 
 // WhoisInfo stores IP whois lookup information.
 type WhoisInfo struct {
@@ -40,7 +46,8 @@ type LookupService interface {
 
 // WhoisService provides whois lookup backed by a cache and http client.
 type WhoisService struct {
-	cache   *ttlcache.Cache[string, *WhoisInfo]
+	mu      sync.Mutex
+	cache   map[string]cacheEntry
 	client  *http.Client
 	baseURL string
 }
@@ -53,14 +60,8 @@ func NewWhoisService(baseURL string) *WhoisService {
 		normalized = defaultWhoisBaseURL
 	}
 
-	c := ttlcache.New[string, *WhoisInfo](
-		ttlcache.WithTTL[string, *WhoisInfo](1*time.Hour),
-		ttlcache.WithDisableTouchOnHit[string, *WhoisInfo](),
-	)
-	go c.Start()
-
 	return &WhoisService{
-		cache:   c,
+		cache:   make(map[string]cacheEntry),
 		client:  &http.Client{Timeout: 5 * time.Second},
 		baseURL: normalized,
 	}
@@ -120,12 +121,20 @@ func (s *WhoisService) cacheLookup(ipAddress string) *WhoisInfo {
 		return nil
 	}
 
-	if item := s.cache.Get(ipAddress); item != nil {
-		log.Printf("Cache hit for IP: %s", ipAddress)
-		return item.Value()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	entry, ok := s.cache[ipAddress]
+	if !ok {
+		return nil
+	}
+	if time.Now().After(entry.expires) {
+		delete(s.cache, ipAddress)
+		return nil
 	}
 
-	return nil
+	log.Printf("Cache hit for IP: %s", ipAddress)
+	return entry.info
 }
 
 func (s *WhoisService) storeInCache(ipAddress string, info *WhoisInfo) {
@@ -133,7 +142,16 @@ func (s *WhoisService) storeInCache(ipAddress string, info *WhoisInfo) {
 		return
 	}
 
-	s.cache.Set(ipAddress, info, ttlcache.DefaultTTL)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	now := time.Now()
+	for k, e := range s.cache {
+		if now.After(e.expires) {
+			delete(s.cache, k)
+		}
+	}
+	s.cache[ipAddress] = cacheEntry{info: info, expires: now.Add(whoisCacheTTL)}
 }
 
 // isPrivateIP checks if an IP address is in a well-known private range.
