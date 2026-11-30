@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Headings use `## [X.Y.Z
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-11-30
+
+### Changed
+
+- Dropped the `github.com/jellydator/ttlcache` dependency. The whois cache is now a small built-in map with a one-hour TTL; behaviour is unchanged.
+
 ## [1.0.1] - 2026-11-16
 
 ### Changed
