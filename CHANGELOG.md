@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Headings use `## [X.Y.Z
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-11
+
 ### Changed
 
 - Rebuilt with Go 1.27.5 to fix stdlib CVEs in `net/http`, `encoding/json`, `mime/multipart` and IDNA processing (CVE-2026-97044, -97048, -97049, -97050, -97053).
