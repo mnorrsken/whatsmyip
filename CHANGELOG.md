@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Headings use `## [X.Y.Z
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-12
+
+### Changed
+
+- Bump the test libraries `github.com/onsi/ginkgo/v2` to v2.36.0 and `github.com/onsi/gomega` to v1.45.0, with their indirect dependencies.
+
 ## [1.0.4] - 2026-12-12
 
 ### Fixed
