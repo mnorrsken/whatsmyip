@@ -4,9 +4,12 @@ All notable changes to this project are documented here. Headings use `## [X.Y.Z
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-12
+
 ### Fixed
 
 - CI and release workflows now install the latest Go 1.27 patch (`check-latest`) instead of the runner's cached Go. v1.0.3 was never published: its release tests ran on Go 1.27.4 and govulncheck stopped it.
+- This release includes the v1.0.3 changes (Go 1.27.5 rebuild, `golang.org/x/net` v0.64.0), since v1.0.3 was not published.
 
 ## [1.0.3] - 2026-12-11
 
