@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Headings use `## [X.Y.Z
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-31
+
+### Changed
+
+- Bump the test libraries `github.com/onsi/ginkgo/v2` to v2.40.0 and `github.com/onsi/gomega` to v1.47.2, with their indirect dependencies.
+- CI now uses `golangci/golangci-lint-action` v10.0.0.
+
 ## [1.0.5] - 2026-12-12
 
 ### Changed
